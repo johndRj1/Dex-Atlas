@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dex Atlas</title><style>
+:root{--bg:#f3f4f8;--card:#fff;--tx:#171a24;--mu:#646b7e;--ln:#dfe2ea;--ac:#d9102f}
+[data-theme=dark]{--bg:#0b0a12;--card:#161521;--tx:#f2f1f8;--mu:#a5a3b8;--ln:#2d2b3d;--ac:#e3132f}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,sans-serif}
+a{color:var(--ac);text-decoration:none}
+header{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--ln);display:flex;gap:4px;padding:8px;overflow-x:auto;align-items:center}
+header a,header button,header b{white-space:nowrap}header a{padding:6px 10px;border-radius:8px}header a.on{background:var(--ac);color:var(--card)}
+main{max-width:1100px;margin:auto;padding:12px}
+input,select,button{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--ln);border-radius:9px;padding:8px 10px;max-width:100%}
+button{cursor:pointer}button.on{background:var(--ac);color:var(--card);border-color:var(--ac)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}.grow{flex:1;min-width:180px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:10px}
+.card{position:relative;background:linear-gradient(160deg,color-mix(in srgb,var(--t,#888) 28%,var(--card)),var(--card) 70%);border:1px solid var(--ln);border-radius:16px;padding:10px;text-align:center;color:var(--tx);transition:transform .2s}
+.card:hover{transform:translateY(-3px)}.card img{width:100%;aspect-ratio:1;object-fit:contain}
+.grid.list{grid-template-columns:1fr}.list .card{display:flex;gap:10px;align-items:center;text-align:left}.list .card img{width:56px}
+.type{display:inline-block;background:var(--c);color:#fff;text-shadow:0 1px 2px #0008;border-radius:20px;padding:1px 9px;font-size:12px;margin:2px;font-weight:600}
+.tag{display:inline-block;border:1px solid var(--ac);border-radius:6px;padding:0 6px;font-size:11px;margin:2px}
+.box{background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:12px;margin:10px 0;overflow-x:auto}
+.hero{background:linear-gradient(150deg,color-mix(in srgb,var(--t) 45%,var(--card)),var(--card));text-align:center}
+.hero img{width:min(300px,80%);animation:float 4s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-8px)}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid var(--ln);padding:5px 6px;text-align:left;vertical-align:top}th{cursor:default;color:var(--mu)}
+.bar{height:10px;border-radius:6px;background:var(--ln);min-width:90px}.bar i{display:block;height:100%;border-radius:6px;background:var(--t,var(--ac));transition:width .5s}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:4px 0}.tabs a{white-space:nowrap;border:1px solid var(--ln);border-radius:20px;padding:5px 12px;background:var(--card)}.tabs a.on{background:var(--ac);color:var(--card)}
+.sprites{display:flex;flex-wrap:wrap;gap:10px}.sprites figure{margin:0;text-align:center;font-size:11px;color:var(--mu)}.sprites img{width:110px;height:110px;object-fit:contain}
+.evo{display:flex;align-items:center;gap:8px}.evo ul{list-style:none;padding:0;margin:0}.evo li{display:flex;align-items:center;gap:8px;margin:6px 0}.evo img{width:90px;height:90px}.evo .how{font-size:12px;color:var(--mu);max-width:150px}
+@media(max-width:600px){.evo,.evo li{flex-direction:column}}
+.chart td,.chart th{padding:0;text-align:center;border:1px solid var(--ln);min-width:28px;height:28px;font-size:11px}
+.m2,.m4{background:#2e9e52;color:#fff}.m05,.m025{background:#c2453d;color:#fff}.m0{background:#222;color:#fff}.mu{color:var(--mu)}
+
+header{gap:10px;padding:10px 14px;position:static;background:var(--bg);border:0}
+.logo{width:42px;height:42px;border-radius:12px;background:var(--ac);color:#fff;display:grid;place-items:center;font-size:24px}
+header b{font-size:24px;font-style:italic;display:block;line-height:1.1}header small{color:var(--mu)}
+main{padding:0 10px 90px;max-width:1300px}button.on,.tabs a.on{color:#fff}
+.bottom{position:fixed;bottom:0;left:0;right:0;z-index:9;display:flex;background:var(--card);border-top:1px solid var(--ln);padding:6px 0 calc(6px + env(safe-area-inset-bottom))}
+.bottom a{flex:1;text-align:center;color:var(--mu);font-size:11px}.bottom a span{display:block;font-size:22px;line-height:1.2}.bottom a.on{color:var(--ac);font-weight:700}
+#left>.row .grow{border-radius:14px;padding:12px}
+.pills{flex-wrap:nowrap;overflow-x:auto;gap:6px}.pill{border-radius:30px;padding:7px 4px;flex:1;min-width:0}.tabs .pill{flex:none}.pill.on{background:var(--ac);color:#fff;border-color:var(--ac)}.pill option{color:var(--tx);background:var(--card)}
+.seg{display:flex;margin-left:auto}.seg button{padding:6px 10px}
+.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.card{background:var(--card);text-align:left;padding:8px;overflow-wrap:anywhere}.card img{filter:drop-shadow(0 6px 6px #0006)}.card:not(:hover){transform:none}
+.card.sel{border:2px solid var(--ac);box-shadow:0 0 12px #e3132f66}.card .type{font-size:11px;padding:1px 6px;border-radius:8px}
+.grid.list{grid-template-columns:minmax(0,1fr)}
+.pager{display:flex;justify-content:center;align-items:center;gap:18px;margin:14px}button:disabled{opacity:.35}
+.hero{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:8px;border:1px solid var(--ln);border-radius:20px;padding:14px;background:radial-gradient(circle at 15% 15%,color-mix(in srgb,var(--t) 75%,transparent),transparent 65%),var(--card)}
+.hero img{width:100%;max-width:340px;justify-self:center}.hero h1{margin:2px 0 8px;font-size:clamp(22px,7vw,44px);overflow-wrap:anywhere}.num{color:var(--mu);font-size:18px}
+.facts{display:flex;flex-wrap:wrap;gap:12px;margin:8px 0;font-weight:700}.facts small{display:block;color:var(--mu);font-weight:400}
+.star{position:absolute;right:10px;top:10px;font-size:20px;border-radius:50%;padding:4px 10px;z-index:1}.star.on{color:#ffd23f;background:var(--card);border-color:#ffd23f}
+.cols{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}.cols .box{margin:0}
+h3 i{display:inline-block;width:11px;height:11px;border-radius:3px;background:var(--ac);transform:rotate(45deg);margin-right:9px}
+.stats th{width:90px;color:var(--tx)}.stats td:last-child{width:30px;font-weight:700}.stats td,.stats th{border:0;padding:3px 4px}
+.scroll .box{border:0;padding:0;margin:0}
+.forms{display:flex;gap:10px;overflow-x:auto;text-align:center;font-size:12px}.forms a{flex:none;width:92px;color:var(--tx)}.forms img{width:86px;height:86px;object-fit:contain}
+.tabs{align-items:center}.tabs a{color:var(--tx);border-radius:12px}
+@media(max-width:899px){.split:not(.detail) #right,.split.detail #left{display:none}}
+@media(min-width:900px){.split{display:grid;grid-template-columns:420px minmax(0,1fr);gap:14px}#left{position:sticky;top:0;height:calc(100vh - 70px);overflow-y:auto}.back{display:none}.bottom{right:auto;width:420px;border-right:1px solid var(--ln)}.cols{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}}
+</style></head><body>
+<header><span class="logo">◈</span><span><b>Dex Atlas</b><small>A enciclopédia dos monstrinhos de bolso</small></span></header><main></main><nav class="bottom"><a href="#/"><span>◈</span>Pokédex</a><a href="#/favoritos"><span>★</span>Favoritos</a><a href="#/colecao"><span>◉</span>Minha Coleção</a><a href="#/comparar"><span>⚖</span>Comparador</a><a href="#/ajustes"><span>⚙</span>Ajustes</a></nav><script>
+'use strict';
+const API='https://pokeapi.co/api/v2/', CSV='https://raw.githubusercontent.com/PokeAPI/pokeapi/master/data/v2/csv/', IMG='https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/';
+const TYPES='normal fighting flying poison ground rock bug ghost steel fire water grass electric psychic ice dragon dark fairy'.split(' ');
+const TPT='Normal Lutador Voador Venenoso Terra Pedra Inseto Fantasma Aço Fogo Água Planta Elétrico Psíquico Gelo Dragão Sombrio Fada'.split(' ');
+const TCOL='#8a8c70 #b5332c #7d70d0 #8e3d96 #b8913f #9c8430 #849416 #5d4a86 #7b7ea0 #e06b1f #3f7ce0 #4f9e36 #caa000 #e0467a #4fa9a9 #5a2fe0 #5c4638 #d06a94'.split(' ');
+const TICO='● ✊ 🪽 ☠ ⛰ 🪨 🐞 👻 ⚙ 🔥 💧 🌿 ⚡ 🔮 ❄ 🐉 🌙 ✨'.split(' ');
+const SN=['HP','Ataque','Defesa','Atq. Esp.','Def. Esp.','Velocidade'];
+const RANGE=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i);
+const UB=new Set([...RANGE(793,799),...RANGE(803,806)]), PARADOX=new Set([...RANGE(984,995),1005,1006,1009,1010,...RANGE(1020,1023)]), PSEUDO=new Set([149,248,373,376,445,635,706,784,887,998]);
+const REGION=['','Kanto','Johto','Hoenn','Sinnoh','Unova','Kalos','Alola','Galar','Paldea'];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nice=s=>s?String(s).split('-').map(w=>w[0]?.toUpperCase()+w.slice(1)).join(' '):'—';
+const idOf=u=>+String(u).split('/').filter(Boolean).pop();
+const img=(id,sh)=>IMG+(sh?'shiny/':'')+id+'.png';
+const badge=t=>`<span class="type" style="--c:${TCOL[t]}">${TICO[t]} ${TPT[t]}</span>`;
+const tbadge=n=>{const i=TYPES.indexOf(n);return i<0?esc(nice(n)):badge(i)};
+
+/* armazenamento: tudo em try/catch, funciona mesmo se o navegador bloquear */
+const store={get(k,d){try{return JSON.parse(localStorage.getItem('dex:'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('dex:'+k,JSON.stringify(v))}catch{}}};
+let dbp;
+function db(){return dbp??=new Promise(res=>{try{const r=indexedDB.open('dexcache',1);r.onupgradeneeded=()=>r.result.createObjectStore('c');r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch{res(null)}})}
+async function idb(mode,fn){const d=await db();if(!d)return;return new Promise(res=>{try{const q=fn(d.transaction('c',mode).objectStore('c'));q.onsuccess=()=>res(q.result);q.onerror=()=>res()}catch{res()}})}
+const mem=new Map(), WEEK=6048e5;
+function cached(url,text){
+  if(!mem.has(url))mem.set(url,(async()=>{
+    const hit=await idb('readonly',s=>s.get(url));
+    if(hit&&Date.now()-hit.t<WEEK)return hit.d;
+    try{const r=await fetch(url);if(!r.ok)throw Error('HTTP '+r.status+' em '+url);const d=text?await r.text():await r.json();idb('readwrite',s=>s.put({t:Date.now(),d},url));return d}
+    catch(e){if(hit)return hit.d;mem.delete(url);throw e}
+  })());
+  return mem.get(url);
+}
+const api=p=>cached(p.startsWith('http')?p:API+p);
+function parseCSV(t){const rows=[];let r=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=c}else if(c=='"')q=true;else if(c==','){r.push(f);f=''}else if(c=='\n'){r.push(f);f='';rows.push(r);r=[]}else if(c!='\r')f+=c}if(f||r.length){r.push(f);rows.push(r)}const h=rows.shift();return rows.map(x=>Object.fromEntries(h.map((k,i)=>[k,x[i]])))}
+const csv=n=>cached(CSV+n+'.csv',true).then(parseCSV);
+
+/* índice completo */
+const D={list:[],by:new Map(),species:new Map(),abil:new Map(),moves:new Map(),vg:new Map()};
+async function loadIndex(){
+  const names=['pokemon','pokemon_species','pokemon_stats','pokemon_types','pokemon_abilities','abilities','pokemon_species_names','pokemon_egg_groups','egg_groups','pokemon_colors','pokemon_shapes','moves','version_groups','machines','items'];
+  const [P,S,ST,T,PA,A,N,EG,EGN,COL,SH,MV,VG,MA,IT]=await Promise.all(names.map(csv));
+  A.forEach(a=>D.abil.set(+a.id,a.identifier));
+  const m=r=>new Map(r.map(x=>[+x.id,x.identifier]));D.colors=m(COL);D.shapes=m(SH);D.egg=m(EGN);
+  S.forEach(s=>D.species.set(+s.id,{id:+s.id,key:s.identifier,gen:+s.generation_id,chain:+s.evolution_chain_id,from:+s.evolves_from_species_id||0,color:+s.color_id,shape:+s.shape_id,leg:s.is_legendary=='1',myth:s.is_mythical=='1',baby:s.is_baby=='1',eggs:[],name:nice(s.identifier),genus:''}));
+  N.forEach(n=>{if(n.local_language_id=='9'){const s=D.species.get(+n.pokemon_species_id);if(s){s.name=n.name;s.genus=n.genus}}});
+  EG.forEach(e=>D.species.get(+e.species_id)?.eggs.push(+e.egg_group_id));
+  P.forEach(p=>{const s=D.species.get(+p.species_id);if(!s)return;const def=p.is_default=='1';
+    D.by.set(+p.id,{id:+p.id,key:p.identifier,sp:s,def,name:def?s.name:nice(p.identifier),h:p.height/10,w:p.weight/10,types:[],stats:[0,0,0,0,0,0],ev:[0,0,0,0,0,0],abil:[]})});
+  ST.forEach(x=>{const p=D.by.get(+x.pokemon_id),i=x.stat_id-1;if(p&&i<6){p.stats[i]=+x.base_stat;p.ev[i]=+x.effort}});
+  T.forEach(x=>{const p=D.by.get(+x.pokemon_id);if(p&&x.type_id<=18)p.types[x.slot-1]=x.type_id-1});
+  PA.forEach(x=>D.by.get(+x.pokemon_id)?.abil.push({a:+x.ability_id,hidden:x.is_hidden=='1'}));
+  D.list=[...D.by.values()].map(p=>(p.bst=p.stats.reduce((a,b)=>a+b),p));
+  MV.forEach(v=>D.moves.set(v.identifier,{id:+v.id,type:v.type_id-1,cat:['','Status','Físico','Especial'][v.damage_class_id]||'—',power:v.power,acc:v.accuracy,pp:v.pp}));
+  VG.forEach(v=>D.vg.set(v.identifier,{id:+v.id,gen:+v.generation_id,order:+v.order}));
+  const item=m(IT);D.machines=new Map(MA.map(x=>[x.version_group_id+':'+x.move_id,item.get(+x.item_id)]));
+}
+
+/* efetividade: multiplicador de ataque a contra defesa d, por era */
+const SE={normal:['','rock steel','ghost'],fighting:['normal rock steel ice dark','flying poison bug psychic fairy','ghost'],flying:['fighting bug grass','rock steel electric',''],poison:['grass fairy','poison ground rock ghost','steel'],ground:['poison rock steel fire electric','bug grass','flying'],rock:['flying bug fire ice','fighting ground steel',''],bug:['grass psychic dark','fighting flying poison ghost steel fire fairy',''],ghost:['ghost psychic','dark','normal'],steel:['rock ice fairy','steel fire water electric',''],fire:['bug steel grass ice','rock fire water dragon',''],water:['ground rock fire','water grass dragon',''],grass:['ground rock water','flying poison bug steel fire grass dragon',''],electric:['flying water','grass electric dragon','ground'],psychic:['fighting poison','steel psychic','dark'],ice:['flying ground grass dragon','steel fire water ice',''],dragon:['dragon','steel','fairy'],dark:['ghost psychic','fighting dark fairy',''],fairy:['fighting dragon dark','poison steel fire','']};
+function eff(a,d,era=6){
+  const A=TYPES[a],B=TYPES[d];
+  if(era==1){if(A=='ghost'&&B=='psychic')return 0;if((A=='bug'&&B=='poison')||(A=='poison'&&B=='bug'))return 2;if(A=='ice'&&B=='fire')return 1}
+  if(era==2&&B=='steel'&&(A=='ghost'||A=='dark'))return .5;
+  const [x,y,z]=SE[A].map(s=>s.split(' '));return x.includes(B)?2:y.includes(B)?.5:z.includes(B)?0:1;
+}
+const ABEFF={levitate:{ground:0},'earth-eater':{ground:0},'flash-fire':{fire:0},'well-baked-body':{fire:0},'water-absorb':{water:0},'storm-drain':{water:0},'dry-skin':{water:0,fire:1.25},'volt-absorb':{electric:0},'lightning-rod':{electric:0},'motor-drive':{electric:0},'sap-sipper':{grass:0},'thick-fat':{fire:.5,ice:.5},heatproof:{fire:.5},'water-bubble':{fire:.5},'purifying-salt':{ghost:.5},fluffy:{fire:2}};
+function defense(types,ability){return TYPES.map((n,a)=>{let v=types.reduce((m,d)=>m*eff(a,d),1);if(ability){v*=ABEFF[ability]?.[n]??1;if(ability=='wonder-guard'&&v<2)v=0;if(['filter','solid-rock','prism-armor'].includes(ability)&&v>1)v*=.75}return v})}
+const mcls=v=>v==0?'m0':v>=4?'m4':v>1?'m2':v<=.25?'m025':v<1?'m05':'';
+const mtxt=v=>v==.5?'½':v==.25?'¼':+v.toFixed(2);
+
+const NAT=[['Hardy'],['Lonely',1,2],['Brave',1,5],['Adamant',1,3],['Naughty',1,4],['Bold',2,1],['Docile'],['Relaxed',2,5],['Impish',2,3],['Lax',2,4],['Timid',5,1],['Hasty',5,2],['Serious'],['Jolly',5,3],['Naive',5,4],['Modest',3,1],['Mild',3,2],['Quiet',3,5],['Bashful'],['Rash',3,4],['Calm',4,1],['Gentle',4,2],['Sassy',4,5],['Careful',4,3],['Quirky']];
+function calc(base,i,L,iv,ev,nat){const c=Math.floor((2*base+iv+Math.floor(ev/4))*L/100);return i==0?(base==1?1:c+L+10):Math.floor((c+5)*nat)}
+/* preferências e coleção */
+const U=Object.assign({fav:[],col:{},shiny:[],lists:{},hist:[],cmp:[],view:'grid',theme:'dark'},store.get('user',{}));
+const save=()=>store.set('user',U);
+const toggle=(a,v)=>{const i=a.indexOf(v);i<0?a.push(v):a.splice(i,1);save()};
+const F={q:'',gen:'',region:'',t1:'',t2:'',abil:'',cat:'',color:'',egg:'',coll:'',move:'',family:'',min:['','','','','','',''],max:['','','','','','',''],sort:'num',dir:1,forms:false};
+let moveSet=null, seq=0, obs, selected=0;
+const PER=24;
+const mark=()=>document.querySelectorAll('#res .card').forEach(c=>c.classList.toggle('sel',c.hash=='#/p/'+selected));
+
+const tags=p=>[p.sp.leg&&'Lendário',p.sp.myth&&'Mítico',PARADOX.has(p.sp.id)&&'Paradoxo',UB.has(p.sp.id)&&'Ultra Beast',PSEUDO.has(p.sp.id)&&'Pseudo-lendário',p.sp.baby&&'Bebê'].filter(Boolean).map(t=>`<span class="tag">${t}</span>`).join('');
+const card=(p,num,extra='')=>`<a class="card" style="--t:${TCOL[p.types[0]]}" href="#/p/${p.id}"><img loading="lazy" src="${img(p.id)}" alt="${esc(p.name)}"><div><small class="mu">#${String(num??p.sp.id).padStart(4,'0')}${U.fav.includes(p.id)?' ★':''}${U.col[p.id]=='c'?' ✔':''}</small><br><b>${esc(p.name)}</b><br>${p.types.map(badge).join('')}<br>${tags(p)}${extra}</div></a>`;
+function paged(el,items,fn){ // carregamento progressivo
+  obs?.disconnect();el.innerHTML='';let n=0;const end=document.createElement('div');el.after(end);$('#end')?.remove();end.id='end';end.style.height='1px';
+  const more=()=>{el.insertAdjacentHTML('beforeend',items.slice(n,n+=60).map(fn).join(''))};more();
+  obs=new IntersectionObserver(e=>{if(e[0].isIntersecting&&n<items.length){more();obs.unobserve(end);obs.observe(end)}},{rootMargin:'600px'});obs.observe(end);
+}
+const opts=(a,sel,all)=>`<option value="">${all}</option>`+a.map(([v,l])=>`<option value="${esc(v)}" ${String(sel)===String(v)?'selected':''}>${esc(l)}</option>`).join('');
+
+function familyIds(q){const s=[...D.species.values()].find(s=>s.name.toLowerCase()==q||s.key==q)||[...D.species.values()].find(s=>s.name.toLowerCase().startsWith(q));return s?.chain??-1}
+function filtered(){
+  const q=F.q.trim().toLowerCase(), chain=F.family?familyIds(F.family.trim().toLowerCase()):0;
+  const r=D.list.filter(p=>{const s=p.sp;
+    if(!F.forms&&!p.def&&!(F.region=='Hisui'&&p.key.includes('-hisui')))return false;
+    if(q&&!(/^#?\d+$/.test(q)?s.id==+q.replace('#',''):(p.name+' '+p.key+' '+s.genus).toLowerCase().includes(q)))return false;
+    if(F.gen&&s.gen!=F.gen)return false;
+    if(F.region){if(F.region=='Hisui'){if(!(s.id>=899&&s.id<=905||p.key.includes('-hisui')))return false}else if(REGION[s.gen]!=F.region||s.id>=899&&s.id<=905)return false}
+    if(F.t1!==''&&!p.types.includes(+F.t1))return false;
+    if(F.t2!==''&&(F.t2=='none'?p.types.length!=1:!p.types.includes(+F.t2)))return false;
+    if(F.abil&&!p.abil.some(a=>a.a==F.abil))return false;
+    if(F.cat&&!({leg:s.leg,myth:s.myth,par:PARADOX.has(s.id),ub:UB.has(s.id),pseudo:PSEUDO.has(s.id),baby:s.baby})[F.cat])return false;
+    if(F.color&&s.color!=F.color)return false;
+    if(F.egg&&!s.eggs.includes(+F.egg))return false;
+    if(F.coll=='fav'&&!U.fav.includes(p.id))return false;
+    if(F.coll=='c'&&U.col[p.id]!='c')return false;
+    if(F.coll=='w'&&U.col[p.id]!='w')return false;
+    if(F.coll=='n'&&U.col[p.id]=='c')return false;
+    if(F.coll=='s'&&!U.shiny.includes(p.id))return false;
+    if(F.coll.startsWith('L:')&&!U.lists[F.coll.slice(2)]?.includes(p.id))return false;
+    if(moveSet&&!moveSet.has(p.id))return false;
+    if(chain&&s.chain!=chain)return false;
+    const v=[...p.stats,p.bst];return v.every((x,i)=>(F.min[i]===''||x>=+F.min[i])&&(F.max[i]===''||x<=+F.max[i]));
+  });
+  const key={num:p=>p.sp.id,name:p=>p.name,h:p=>p.h,w:p=>p.w,bst:p=>p.bst};SN.forEach((_,i)=>key['s'+i]=p=>p.stats[i]);
+  const k=key[F.sort];return r.sort((a,b)=>{const x=k(a),y=k(b);return (x>y?1:x<y?-1:a.id-b.id)*F.dir});
+}
+const pill=(k,a,l)=>`<select class="pill ${F[k]!==''?'on':''}" data-f="${k}" aria-label="${l}">${opts(a,F[k],l)}</select>`;
+function home(root){
+  if(!root)return;
+  const gens=[...new Set(D.list.map(p=>p.sp.gen))].sort((a,b)=>a-b);
+  const abil=[...D.abil].filter(([i])=>i<10000).map(([i,n])=>[i,nice(n)]).sort((a,b)=>a[1].localeCompare(b[1]));
+  const sel=(k,a,l)=>`<select data-f="${k}" aria-label="${l}">${opts(a,F[k],l)}</select>`;
+  const types=TPT.map((t,i)=>[i,t]);
+  root.innerHTML=`<div class="row"><input class="grow" data-f="q" placeholder="Nome, número ou espécie (ex.: seed)" value="${esc(F.q||'')}"></div><div class="row pills">${pill('cat',[['leg','Lendários'],['myth','Míticos'],['par','Paradoxos'],['ub','Ultra Beasts'],['pseudo','Pseudo'],['baby','Bebês']],'Todos')}${pill('gen',[1,2,3,4,5,6,7,8,9].map(g=>[g,'Gen '+g]),'Geração')}${pill('t1',TPT.map((t,i)=>[i,t]),'Tipo')}<span class="seg"><button id="vg1" class="${U.view=='grid'?'on':''}" aria-label="Grade">▦</button><button id="vl1" class="${U.view=='list'?'on':''}" aria-label="Lista">☰</button></span></div>
+  <details class="box"><summary>Filtros e pesquisa avançada</summary><div class="row">
+  ${sel('region',[...REGION.slice(1),'Hisui'].map(r=>[r,r]),'Região de origem')}${sel('t2',[['none','Só um tipo'],...types],'Tipo 2')}${sel('abil',abil,'Habilidade')}
+  ${sel('color',[...D.colors].map(([i,n])=>[i,nice(n)]),'Cor')}${sel('egg',[...D.egg].map(([i,n])=>[i,nice(n)]),'Grupo de ovos')}
+  ${sel('coll',[['fav','Favoritos'],['c','Capturados'],['n','Não capturados'],['w','Desejados'],['s','Shiny obtidos'],...Object.keys(U.lists).map(n=>['L:'+n,'Lista: '+n])],'Coleção')}
+  <input data-f="move" list="mv" placeholder="Aprende o golpe…" value="${esc(F.move||'')}"><datalist id="mv">${[...D.moves.keys()].map(k=>`<option value="${k}">`).join('')}</datalist>
+  <input data-f="family" placeholder="Família evolutiva de…" value="${esc(F.family||'')}">
+  <label><input type="checkbox" data-f="forms" ${F.forms?'checked':''}> incluir formas</label></div>
+  <p class="mu">Intervalos de base stats (mín. / máx.)</p><div class="row">${[...SN,'Total'].map((n,i)=>`<span>${n} <input type="number" data-r="min" data-i="${i}" value="${F.min[i]}" style="width:65px"><input type="number" data-r="max" data-i="${i}" value="${F.max[i]}" style="width:65px"></span>`).join('')}</div><button id="clear">Limpar filtros</button></details>
+  <div class="row"><select data-f="sort">${[['num','Número'],['name','Nome'],['h','Altura'],['w','Peso'],['bst','Total'],...SN.map((n,i)=>['s'+i,n])].map(([v,l])=>`<option value="${v}" ${F.sort==v?'selected':''}>Ordenar: ${l}</option>`).join('')}</select><button id="dir">${F.dir>0?'↑ Crescente':'↓ Decrescente'}</button><span id="count" class="mu"></span></div>
+  <div id="res" class="grid ${U.view=='list'?'list':''}"></div><div class="pager"><button id="pp" aria-label="Página anterior">←</button><span id="pn"></span><button id="np" aria-label="Próxima página">→</button></div>`;
+  const draw=()=>{const r=filtered(),n=Math.max(1,Math.ceil(r.length/PER));F.page=Math.min(Math.max(F.page||0,0),n-1);
+    $('#count').textContent=r.length+' resultados';$('#pn').textContent=`${F.page+1} / ${n}`;$('#res').innerHTML=r.slice(F.page*PER,(F.page+1)*PER).map(p=>card(p)).join('');mark();$('#pp').disabled=!F.page;$('#np').disabled=F.page>=n-1};
+  const main=root, again=()=>home(root);
+  main.oninput=async e=>{const t=e.target,f=t.dataset.f;F.page=0;
+    if(t.classList.contains('pill'))t.classList.toggle('on',t.value!=='');
+    if(t.dataset.r){F[t.dataset.r][t.dataset.i]=t.value;return draw()}
+    if(!f)return;F[f]=t.type=='checkbox'?t.checked:t.value;
+    if(f=='move'){const k=t.value.trim().toLowerCase().replace(/ /g,'-');moveSet=null;if(D.moves.has(k)){$('#count').textContent='Buscando golpe…';try{const m=await api('move/'+k);moveSet=new Set(m.learned_by_pokemon.map(x=>idOf(x.url)))}catch{$('#count').textContent='Falha ao buscar o golpe';return}}}
+    draw()};
+  $('#vg1').onclick=()=>{U.view='grid';save();again()};$('#vl1').onclick=()=>{U.view='list';save();again()};
+  $('#pp').onclick=()=>{F.page--;draw();root.scrollTop=0;scrollTo(0,0)};$('#np').onclick=()=>{F.page++;draw();root.scrollTop=0;scrollTo(0,0)};
+  $('#dir').onclick=()=>{F.dir*=-1;again()};
+  $('#clear').onclick=()=>{Object.assign(F,{q:'',gen:'',region:'',t1:'',t2:'',abil:'',cat:'',color:'',egg:'',coll:'',move:'',family:'',min:Array(7).fill(''),max:Array(7).fill(''),forms:false,page:0});moveSet=null;again()};
+  draw();
+}
+const TABS=[['resumo','Resumo'],['stats','Stats'],['evo','Evoluções'],['golpes','Movimentos'],['hab','Habilidades']], MORE=[['sobre','Sobre'],['tipos','Tipos'],['formas','Formas'],['shiny','Shiny e sprites'],['locais','Locais'],['batalha','Batalha']];
+const kv=a=>`<table>${a.map(([k,v])=>`<tr><th>${k}</th><td>${v??'—'}</td></tr>`).join('')}</table>`;
+const table=(h,rows)=>rows.length?`<table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(c=>`<td>${c??'—'}</td>`).join('')}</tr>`).join('')}</table>`:'<p class="mu">Sem dados na fonte.</p>';
+const inLang=(a,key)=>(a.find(x=>x.language.name=='pt-br'||x.language.name=='pt-BR')||a.find(x=>x.language.name=='en'))?.[key];
+const link=(k,n)=>`<a href="#/${k}/${n}">${esc(nice(n))}</a>`;
+const statBars=(p)=>p.stats.map((v,i)=>`<tr><th>${SN[i]}</th><td>${v}</td><td style="width:70%"><div class="bar"><i style="width:${v/2.55}%"></i></div></td></tr>`).join('')+`<tr><th>Total</th><td><b>${p.bst}</b></td><td></td></tr>`;
+function radar(ps){const pt=(v,i)=>{const a=Math.PI/3*i-Math.PI/2,r=v/255*90;return `${(140+Math.cos(a)*r).toFixed(1)},${(115+Math.sin(a)*r).toFixed(1)}`};const col=['#5b4be1','#e0467a','#4f9e36','#e06b1f'];
+  return `<svg viewBox="0 0 280 230" style="max-width:360px;display:block;margin:auto" role="img" aria-label="Gráfico radar de estatísticas">${[85,170,255].map(v=>`<polygon fill="none" stroke="var(--ln)" points="${[0,1,2,3,4,5].map(i=>pt(v,i)).join(' ')}"/>`).join('')}${ps.map((p,k)=>`<polygon fill="${col[k%4]}" fill-opacity=".25" stroke="${col[k%4]}" stroke-width="2" points="${p.stats.map(pt).join(' ')}"><title>${esc(p.name)}</title></polygon>`).join('')}${SN.map((n,i)=>{const [x,y]=pt(305,i).split(',');return `<text x="${x}" y="${y}" font-size="10" text-anchor="middle" fill="var(--mu)">${n}</text>`}).join('')}</svg>`}
+const varieties=s=>D.list.filter(p=>p.sp===s).sort((a,b)=>a.id-b.id);
+function sprites(o,path=''){return Object.entries(o||{}).flatMap(([k,v])=>typeof v=='string'?[[(path+' '+k).trim(),v]]:sprites(v,path+' '+k))}
+const figs=a=>a.length?`<div class="sprites">${a.map(([l,u])=>`<figure><img loading="lazy" src="${esc(u)}" alt="${esc(l)}"><figcaption>${esc(l.replace(/generation-|official-artwork|other /g,'').replace(/_/g,' '))}</figcaption></figure>`).join('')}</div>`:'<p class="mu">Sem imagens na fonte.</p>';
+
+async function detail(id,tab='resumo',my,root){
+  const p=D.by.get(+id);if(!p)return root.innerHTML='<p>Pokémon não encontrado.</p>';
+  U.hist=[p.id,...U.hist.filter(x=>x!=p.id)].slice(0,60);save();
+  const s=p.sp, prev=D.species.has(s.id-1)?varieties(D.species.get(s.id-1))[0]:null, next=D.species.has(s.id+1)?varieties(D.species.get(s.id+1))[0]:null;
+  const vs=varieties(s);
+  selected=p.id;mark();
+  root.innerHTML=`<div class="row nav"><a class="back" href="#/">‹ Lista</a><span class="grow"></span>${prev?`<a href="#/p/${prev.id}/${tab}">← ${esc(prev.name)}</a>`:''} ${next?`<a href="#/p/${next.id}/${tab}">${esc(next.name)} →</a>`:''}</div>
+  <div class="hero" style="--t:${TCOL[p.types[0]]}"><button id="fav" class="star ${U.fav.includes(p.id)?'on':''}" aria-label="Favorito">★</button><img id="art" src="${img(p.id)}" alt="${esc(p.name)}"><div><span class="num">#${String(s.id).padStart(4,'0')}</span><h1>${esc(p.name)}</h1>${p.types.map(badge).join('')}<p>${esc(s.genus||'—')}</p><div class="facts"><span><small>Altura</small>${p.h} m</span><span><small>Peso</small>${p.w} kg</span><span><small>Taxa de captura</small><b id="cr">…</b></span></div>${tags(p)}</div></div>
+  <div class="row actions"><button id="sh">✨ Shiny</button><select id="col">${[['','Não capturado'],['c','Capturado'],['w','Desejado']].map(([v,l])=>`<option value="${v}" ${(U.col[p.id]||'')==v?'selected':''}>${l}</option>`).join('')}</select><label><input type="checkbox" id="got" ${U.shiny.includes(p.id)?'checked':''}> tenho shiny</label><button id="addl">+ Lista</button><button id="addc">+ Comparar</button></div>
+  ${vs.length>1?`<div class="row">${vs.map(v=>`<a class="tag" href="#/p/${v.id}/${tab}">${v===p?'● ':''}${esc(v.def?'Padrão':nice(v.key.replace(s.key+'-','')))}</a>`).join('')}</div>`:''}
+  <nav class="tabs">${TABS.map(([k,l])=>`<a class="${k==tab?'on':''}" href="#/p/${p.id}/${k}">${l}</a>`).join('')}<select id="more" class="pill ${MORE.some(m=>m[0]==tab)?'on':''}" aria-label="Mais abas">${opts(MORE,tab,'Mais')}</select></nav><div id="tab" style="--t:${TCOL[p.types[0]]}">Carregando…</div>`;
+  $('#more').onchange=e=>{if(e.target.value)location.hash=`#/p/${p.id}/${e.target.value}`};
+  api('pokemon-species/'+s.id).then(x=>{if(my===seq)$('#cr').textContent=x.capture_rate}).catch(()=>{if(my===seq)$('#cr').textContent='—'});
+  let shiny=false;
+  $('#sh').onclick=e=>{shiny=!shiny;e.target.classList.toggle('on',shiny);$('#art').src=img(p.id,shiny)};
+  $('#fav').onclick=e=>{toggle(U.fav,p.id);e.target.classList.toggle('on')};
+  $('#col').onchange=e=>{e.target.value?U.col[p.id]=e.target.value:delete U.col[p.id];save()};
+  $('#got').onchange=()=>toggle(U.shiny,p.id);
+  $('#addl').onclick=()=>{const n=prompt('Nome da lista'+(Object.keys(U.lists).length?' ('+Object.keys(U.lists).join(', ')+')':''))?.trim();if(n){U.lists[n]??=[];if(!U.lists[n].includes(p.id))U.lists[n].push(p.id);save()}};
+  $('#addc').onclick=()=>{if(!U.cmp.includes(p.id))U.cmp=[...U.cmp,p.id].slice(-4);save();location.hash='#/comparar'};
+  const el=$('#tab'), set=h=>{if(my===seq)el.innerHTML=h};
+  try{await (Object.hasOwn(TAB,tab)?TAB[tab]:TAB.resumo)(p,set,el,my)}catch(e){set(`<div class="box">Não foi possível carregar esta aba: ${esc(e.message)}. <button onclick="route()">Tentar de novo</button></div>`)}
+}
+
+const SC=['#35c24a','#ff9a2e','#f5cc2f','#3d8bff','#8b4dff','#ff3d8b'];
+const panel=(t,b,c='')=>`<section class="box ${c}"><h3><i></i>${t}</h3>${b}</section>`;
+const TAB={
+async resumo(p,set,el,my){
+  const [x,d]=await Promise.all([api('pokemon-species/'+p.sp.id),api('pokemon/'+p.id)]);if(my!==seq)return;
+  const fl=inLang(x.flavor_text_entries,'flavor_text'), m=defense(p.types), base=varieties(p.sp)[0];
+  const eRow=(l,v)=>{const t=TYPES.map((_,i)=>i).filter(i=>m[i]==v);return `<tr><th>${l}</th><td>${t.map(badge).join('')||'—'}</td></tr>`};
+  const form=(id,l,sh)=>`<a href="#/p/${id}"><img loading="lazy" src="${img(id,sh)}" alt=""><br>${esc(l)}</a>`;
+  set(`<div class="cols">${panel('Informações Gerais',`<p>${esc(fl?.replace(/\s+/g,' '))}</p><h3><i></i>Estatísticas Base</h3><table class="stats">${p.stats.map((v,i)=>`<tr><th>${SN[i]}</th><td><div class="bar"><i style="width:${v/2.55}%;background:${SC[i]}"></i></div></td><td>${v}</td></tr>`).join('')}</table><b>Total: ${p.bst}</b>`)}
+  ${panel('Tipo e Efetividade',`<table>${eRow('Fraquezas (4×)',4)}${eRow('Fraquezas (2×)',2)}${eRow('Resistências (½×)',.5)}${eRow('Resistências (¼×)',.25)}${eRow('Imunidades (0×)',0)}</table><p><a href="#/tipos">Ver tabela completa →</a></p>`)}
+  ${panel('Evoluções','<div id="ev">Carregando…</div>','scroll')}
+  ${panel('Formas Alternativas',`<div class="forms">${form(base.id,'Forma normal')}${form(base.id,'Shiny',true)}${varieties(p.sp).slice(1).map(v=>form(v.id,nice(v.key.replace(p.sp.key+'-','')))).join('')}</div>`)}
+  ${panel('Informações Adicionais',kv([['Grupo de ovos',x.egg_groups.map(e=>esc(nice(e.name))).join(', ')],['Habilidade',p.abil.filter(a=>!a.hidden).map(a=>link('ability',D.abil.get(a.a))).join(' / ')],['Habilidade oculta',p.abil.filter(a=>a.hidden).map(a=>link('ability',D.abil.get(a.a))).join(' / ')||'—'],['Experiência base',d.base_experience],['Crescimento',esc(nice(x.growth_rate?.name))]]))}
+  ${panel('Onde Encontrar?',`<p>Pokédex em que aparece:</p><p>${x.pokedex_numbers.map(n=>`<a class="tag" href="#/dex/${n.pokedex.name}">${esc(nice(n.pokedex.name))}</a>`).join('')}</p><a href="#/p/${p.id}/locais">Ver locais por jogo →</a>`)}</div>`);
+  const box=$('#ev');if(box)try{await TAB.evo(p,h=>{if(my===seq)box.innerHTML=h})}catch{box.textContent='Não foi possível carregar.'}
+},
+async sobre(p,set){
+  const [x,d]=await Promise.all([api('pokemon-species/'+p.sp.id),api('pokemon/'+p.id)]);
+  const g=x.gender_rate, seen=new Map();
+  x.flavor_text_entries.filter(f=>f.language.name=='en'||/pt-br/i.test(f.language.name)).forEach(f=>{const t=f.flavor_text.replace(/\s+/g,' ');seen.has(t)?seen.get(t).push(nice(f.version.name)):seen.set(t,[nice(f.version.name)])});
+  set(`<div class="box">${kv([['Altura',p.h+' m'],['Peso',p.w+' kg'],['Gênero',g<0?'Sem gênero':`♂ ${100-g*12.5}% · ♀ ${g*12.5}%`],['Grupos de ovos',x.egg_groups.map(e=>nice(e.name)).join(', ')],['Ciclos de ovo',x.hatch_counter],['Taxa de captura',x.capture_rate],['Crescimento',nice(x.growth_rate?.name)],['Experiência base',d.base_experience],['Felicidade inicial',x.base_happiness],['Cor',nice(x.color?.name)],['Formato',nice(x.shape?.name)],['Habitat',nice(x.habitat?.name)],['Geração',p.sp.gen],['EV yield',p.ev.map((v,i)=>v?v+' '+SN[i]:'').filter(Boolean).join(', ')||'—']])}</div>
+  <div class="box"><h3>Nomes em outros idiomas</h3>${table(['Idioma','Nome'],x.names.map(n=>[esc(n.language.name),esc(n.name)]))}</div>
+  <div class="box"><h3>Pokédex nos jogos</h3><p class="mu">Texto original da fonte (em geral em inglês).</p>${table(['Jogos','Descrição'],[...seen].map(([t,v])=>[esc(v.join(', ')),esc(t)]))}</div>
+  <div class="box">Números regionais: ${x.pokedex_numbers.map(n=>`${link('dex',n.pokedex.name)} #${n.entry_number}`).join(' · ')}</div>`);
+},
+async stats(p,set,el){
+  const d=await api('pokemon/'+p.id);
+  set(`<div class="box">${radar([p])}<table>${statBars(p)}</table></div>
+  <div class="box"><h3>Mínimo e máximo (Gen III+)</h3><p class="mu">Mín.: IV 0, EV 0, natureza desfavorável. Máx.: IV 31, EV 252, natureza favorável.</p>${table(['','Nv 50','Nv 100'],p.stats.map((b,i)=>[SN[i],...[50,100].map(L=>calc(b,i,L,0,0,.9)+' – '+calc(b,i,L,31,252,1.1))]))}</div>
+  <div class="box"><h3>Calculadora de IV/EV</h3><div class="row">Nível <input id="L" type="number" value="50" style="width:70px">IV <input id="IV" type="number" value="31" style="width:70px">EV <input id="EV" type="number" value="0" style="width:70px"><select id="N">${NAT.map((n,i)=>`<option value="${i}">${n[0]}</option>`).join('')}</select></div><div id="out"></div><p class="mu">IVs vão de 0 a 31 por atributo; EVs até 252 por atributo e 510 no total. Let's Go e Legends: Arceus usam outros sistemas.</p></div>
+  <div class="box"><h3>Naturezas</h3>${table(['Natureza','+10%','−10%'],NAT.map(n=>[n[0],n[1]?SN[n[1]]:'—',n[2]?SN[n[2]]:'—']))}</div>
+  <div class="box"><h3>Comparação entre formas</h3>${table(['Forma',...SN,'Total'],varieties(p.sp).map(v=>[`<a href="#/p/${v.id}/stats">${esc(v.name)}</a>`,...v.stats,v.bst]))}</div>
+  ${d.past_stats?.length?`<div class="box"><h3>Valores em gerações anteriores</h3>${table(['Até a geração','Atributos'],d.past_stats.map(h=>[nice(h.generation.name),h.stats.map(z=>esc(nice(z.stat.name))+': '+z.base_stat).join(', ')]))}</div>`:''}`);
+  const f=()=>{const n=NAT[$('#N').value],L=+$('#L').value||50,iv=Math.min(31,Math.max(0,+$('#IV').value)),ev=Math.min(252,Math.max(0,+$('#EV').value));$('#out').innerHTML=table(SN,[p.stats.map((b,i)=>calc(b,i,L,iv,ev,n[1]==i?1.1:n[2]==i?.9:1))])};
+  if($('#N')){['L','IV','EV','N'].forEach(i=>$('#'+i).oninput=f);f()}
+},
+async tipos(p,set){
+  const d=await api('pokemon/'+p.id);
+  const groups=(m)=>[4,2,.5,.25,0].map(v=>[v,TYPES.map((_,i)=>i).filter(i=>m[i]==v)]).filter(g=>g[1].length).map(([v,l])=>`<p><b>${v>1?'Fraqueza':v?'Resistência':'Imunidade'} ${mtxt(v)}×</b><br>${l.map(badge).join('')}</p>`).join('');
+  const mods=p.abil.map(a=>D.abil.get(a.a)).filter(n=>ABEFF[n]||['wonder-guard','filter','solid-rock','prism-armor'].includes(n));
+  set(`<div class="box"><h3>Recebendo dano (Gen VI+)</h3>${groups(defense(p.types))}</div>
+  ${mods.map(n=>`<div class="box"><h3>Com ${link('ability',n)}</h3>${groups(defense(p.types,n))}</div>`).join('')}
+  <div class="box"><h3>Atacando com golpes dos próprios tipos</h3>${p.types.map(a=>`<p>${badge(a)} 2× em: ${TYPES.map((_,d)=>d).filter(d=>eff(a,d)==2).map(badge).join('')||'—'}<br>½×: ${TYPES.map((_,d)=>d).filter(d=>eff(a,d)==.5).map(badge).join('')||'—'}<br>0×: ${TYPES.map((_,d)=>d).filter(d=>!eff(a,d)).map(badge).join('')||'—'}</p>`).join('')}</div>
+  ${d.past_types?.length?`<div class="box"><h3>Tipos em gerações anteriores</h3>${d.past_types.map(h=>`<p>Até ${esc(nice(h.generation.name))}: ${h.types.map(t=>tbadge(t.type.name)).join('')}</p>`).join('')}</div>`:''}<p><a href="#/tipos">Ver tabela completa de tipos →</a></p>`);
+},
+async hab(p,set){
+  const d=await api('pokemon/'+p.id);
+  const full=await Promise.all(d.abilities.map(a=>api(a.ability.url)));
+  const block=(a,i)=>`<div class="box"><h3>${link('ability',a.name)} ${d.abilities[i].is_hidden?'<span class="tag">Oculta</span>':''}</h3>${abilityText(a)}</div>`;
+  set(full.map(block).join('')+(d.past_abilities?.length?`<div class="box"><h3>Habilidades em gerações anteriores</h3>${table(['Até','Slots diferentes'],d.past_abilities.map(h=>[nice(h.generation.name),h.abilities.map(a=>`slot ${a.slot}: ${a.ability?esc(nice(a.ability.name)):'não existia'}`).join(', ')]))}</div>`:''));
+},
+async golpes(p,set,el,my){
+  const d=await api('pokemon/'+p.id);if(my!==seq)return;
+  const vgs=[...new Set(d.moves.flatMap(m=>m.version_group_details.map(v=>v.version_group.name)))].sort((a,b)=>(D.vg.get(b)?.order||0)-(D.vg.get(a)?.order||0));
+  if(!vgs.length)return set('<div class="box mu">A fonte não tem lista de golpes para esta forma.</div>');
+  const M={'level-up':'Level up',egg:'Egg move',machine:'TM/HM/TR',tutor:'Move tutor'};
+  set(`<div class="box"><div class="row"><select id="vg">${vgs.map(v=>`<option value="${v}">${nice(v)} (Gen ${D.vg.get(v)?.gen??'?'})</option>`).join('')}</select><input id="mq" placeholder="Nome"><select id="mt">${opts(TPT.map((t,i)=>[i,t]),'','Tipo')}</select><select id="mc">${opts(['Físico','Especial','Status'].map(c=>[c,c]),'','Categoria')}</select><select id="mm">${opts([...new Set(d.moves.flatMap(m=>m.version_group_details.map(v=>v.move_learn_method.name)))].map(k=>[k,M[k]||nice(k)]),'','Método')}</select></div><div id="ml"></div></div><p class="mu">Toque no golpe para ver efeito, descrição e (em egg moves) possíveis pais. Poder, precisão e PP são os valores atuais; mudanças antigas aparecem na página do golpe.</p>`);
+  const draw=()=>{const vg=$('#vg').value,q=$('#mq').value.toLowerCase().replace(/ /g,'-'),t=$('#mt').value,c=$('#mc').value,mm=$('#mm').value;
+    const rows=d.moves.flatMap(m=>m.version_group_details.filter(v=>v.version_group.name==vg).map(v=>({n:m.move.name,how:v.move_learn_method.name,lv:v.level_learned_at,i:D.moves.get(m.move.name)||{}}))).filter(r=>(!q||r.n.includes(q))&&(t===''||r.i.type==t)&&(!c||r.i.cat==c)&&(!mm||r.how==mm));
+    const how=[...new Set(rows.map(r=>r.how))];
+    $('#ml').innerHTML=how.map(h=>`<h3>${M[h]||esc(nice(h))}</h3>`+table([h=='level-up'?'Nv':h=='machine'?'Máquina':'','Golpe','Tipo','Cat.','Poder','Prec.','PP'],rows.filter(r=>r.how==h).sort((a,b)=>a.lv-b.lv||a.n.localeCompare(b.n)).map(r=>[h=='level-up'?(r.lv||'Evolução'):h=='machine'?esc(D.machines.get(D.vg.get(vg)?.id+':'+r.i.id)?.toUpperCase()):'',`<a href="#/move/${r.n}${h=='egg'?'/'+p.sp.id:''}">${esc(nice(r.n))}</a>`,r.i.type!=null?badge(r.i.type):'—',r.i.cat,r.i.power||'—',r.i.acc||'—',r.i.pp||'—']))).join('')||'<p class="mu">Nenhum golpe com esses filtros.</p>'};
+  ['vg','mq','mt','mc','mm'].forEach(i=>$('#'+i).oninput=draw);draw();
+},
+async evo(p,set){
+  const sp=await api('pokemon-species/'+p.sp.id);if(!sp.evolution_chain)return set('<div class="box mu">Sem cadeia evolutiva na fonte.</div>');
+  const c=await api(sp.evolution_chain.url);
+  const how=e=>{const r=[({'level-up':'Subir de nível',trade:'Troca','use-item':'Usar item',shed:'Vaga na equipe e Poké Bola'})[e.trigger?.name]||nice(e.trigger?.name)];
+    if(e.min_level)r.push('nível '+e.min_level);if(e.item)r.push(link('item',e.item.name));if(e.held_item)r.push('segurando '+link('item',e.held_item.name));
+    if(e.min_happiness)r.push('amizade ≥ '+e.min_happiness);if(e.min_affection)r.push('afeição ≥ '+e.min_affection);if(e.min_beauty)r.push('beleza ≥ '+e.min_beauty);
+    if(e.time_of_day)r.push('horário: '+esc(e.time_of_day));if(e.location)r.push('em '+esc(nice(e.location.name)));if(e.known_move)r.push('sabendo '+link('move',e.known_move.name));if(e.known_move_type)r.push('golpe do tipo '+tbadge(e.known_move_type.name));
+    if(e.gender)r.push(e.gender==1?'fêmea':'macho');if(e.party_species)r.push('com '+esc(nice(e.party_species.name))+' na equipe');if(e.party_type)r.push('com tipo '+tbadge(e.party_type.name)+' na equipe');if(e.trade_species)r.push('trocando por '+esc(nice(e.trade_species.name)));
+    if(e.needs_overworld_rain)r.push('com chuva');if(e.turn_upside_down)r.push('console de cabeça para baixo');if(e.relative_physical_stats!=null)r.push({1:'Ataque > Defesa','-1':'Ataque < Defesa',0:'Ataque = Defesa'}[e.relative_physical_stats]);
+    return r.join(', ')};
+  const node=n=>{const v=varieties(D.species.get(idOf(n.species.url))||{})[0];if(!v)return '';
+    return `<div class="evo"><a href="#/p/${v.id}/evo" style="text-align:center"><img src="${img(v.id)}" alt="${esc(v.name)}"><br>${esc(v.name)}</a>${n.evolves_to.length?`<ul>${n.evolves_to.map(k=>`<li><span class="how">→ ${[...new Set(k.evolution_details.map(how))].join('<br><b>ou</b> ')||'Condição não informada'}</span>${node(k)}</li>`).join('')}</ul>`:''}</div>`};
+  set(`<div class="box">${node(c.chain)}</div><p class="mu">Métodos variam entre jogos; formas regionais podem ter condições próprias que a fonte nem sempre separa.</p>`);
+},
+async formas(p,set){
+  const d=await api('pokemon/'+p.id), forms=await Promise.all(d.forms.map(f=>api(f.url))), base=varieties(p.sp)[0];
+  const diff=v=>{if(v===base)return 'Forma base';const r=[];if(String(v.types)!=String(base.types))r.push('tipagem diferente');if(v.bst!=base.bst)r.push(`total ${v.bst-base.bst>0?'+':''}${v.bst-base.bst}`);if(v.h!=base.h||v.w!=base.w)r.push('altura/peso diferentes');if(String(v.abil.map(a=>a.a))!=String(base.abil.map(a=>a.a)))r.push('habilidades diferentes');return r.join(', ')||'mudança principalmente visual'};
+  set(`<div class="grid">${varieties(p.sp).map(v=>card(v,null,`<br><small>${esc(diff(v))}<br>${v.abil.map(a=>esc(nice(D.abil.get(a.a)))).join(' / ')}<br>Total ${v.bst}</small>`)).join('')}</div>
+  <p class="mu">Toque numa forma para ver seus stats, golpes e sprites.</p>${forms.length>1?`<div class="box"><h3>Variações visuais desta forma</h3>${figs(forms.flatMap(f=>[[nice(f.form_name||'padrão'),f.sprites.front_default],[nice(f.form_name||'padrão')+' shiny',f.sprites.front_shiny]]).filter(x=>x[1]))}</div>`:''}`);
+},
+async shiny(p,set){
+  const d=await api('pokemon/'+p.id), all=sprites(d.sprites);
+  const oa=d.sprites.other?.['official-artwork']||{}, home=d.sprites.other?.home||{};
+  set(`<div class="box"><h3>Normal × Shiny</h3>${figs([['Artwork normal',oa.front_default],['Artwork shiny',oa.front_shiny],['HOME normal',home.front_default],['HOME shiny',home.front_shiny],['Sprite normal',d.sprites.front_default],['Sprite shiny',d.sprites.front_shiny]].filter(x=>x[1]))}</div>
+  <div class="box"><h3>Sprites por geração e jogo</h3>${figs(all.filter(([k])=>k.startsWith('versions')).map(([k,u])=>[k.replace('versions ',''),u]))}</div>
+  <div class="box"><h3>Outros (inclui animados)</h3>${figs(all.filter(([k])=>!k.startsWith('versions')))}</div>`);
+},
+async locais(p,set){
+  const [enc,sp,d]=await Promise.all([api(`pokemon/${p.id}/encounters`),api('pokemon-species/'+p.sp.id),api('pokemon/'+p.id)]);
+  const rows=enc.flatMap(a=>a.version_details.flatMap(v=>v.encounter_details.map(e=>({v:v.version.name,l:a.location_area.name,m:e.method.name,lv:e.min_level==e.max_level?e.min_level:e.min_level+'–'+e.max_level,c:e.chance,cond:e.condition_values.map(x=>nice(x.name)).join(', ')}))));
+  const vers=[...new Set(rows.map(r=>r.v))];
+  set(`<div class="box"><h3>Aparece em (índices de jogo)</h3><p>${d.game_indices.map(g=>esc(nice(g.version.name))).join(', ')||'—'}</p><p>Pokédex regionais: ${sp.pokedex_numbers.map(n=>link('dex',n.pokedex.name)).join(', ')}</p></div>
+  <div class="box"><h3>Encontros selvagens</h3>${vers.length?vers.map(v=>`<details><summary>${esc(nice(v))}</summary>${table(['Local','Método','Nv','%','Condição'],rows.filter(r=>r.v==v).map(r=>[esc(nice(r.l)),esc(nice(r.m)),r.lv,r.c,esc(r.cond||'—')]))}</details>`).join(''):'<p class="mu">A fonte não tem encontros para este Pokémon. Isso não significa que ele não seja obtível (comum em jogos recentes, evoluções e eventos).</p>'}</div>
+  <div class="box">Eventos e exclusivos de versão não estão na PokéAPI. Consulte ${ext(p,'loc')}.</div>`);
+},
+async batalha(p,set){
+  const d=await api('pokemon/'+p.id), s=p.stats, phys=s[1]>=s[3], fast=s[5]>=80;
+  const nat=fast?(phys?['Jolly','Adamant']:['Timid','Modest']):(phys?['Adamant','Impish']:['Modest','Calm']);
+  const names=d.moves.map(m=>m.move.name);
+  const stab=names.map(n=>[n,D.moves.get(n)]).filter(([,m])=>m&&m.cat==(phys?'Físico':'Especial')&&p.types.includes(m.type)&&+m.power>=60).sort((a,b)=>b[1].power-a[1].power).slice(0,8);
+  const has=l=>l.filter(n=>names.includes(n)).map(n=>link('move',n)).join(', ');
+  const ab=p.abil.map(a=>D.abil.get(a.a));
+  const syn=[['drought',['solar-beam','solar-blade','weather-ball']],['chlorophyll',['sunny-day','growth']],['drizzle',['thunder','hurricane','weather-ball']],['swift-swim',['rain-dance']],['snow-warning',['blizzard','aurora-veil']],['iron-fist',['drain-punch','mach-punch','thunder-punch','ice-punch','fire-punch']],['strong-jaw',['crunch','fire-fang','ice-fang','psychic-fangs']],['sharpness',['leaf-blade','psycho-cut','sacred-sword','night-slash']],['skill-link',['bullet-seed','rock-blast','icicle-spear']],['technician',['bullet-punch','mach-punch','bullet-seed','aerial-ace']],['no-guard',['dynamic-punch','zap-cannon','inferno']],['guts',['facade']],['contrary',['leaf-storm','overheat','draco-meteor','close-combat']]].filter(([a,l])=>ab.includes(a)&&has(l)).map(([a,l])=>`<li>${link('ability',a)} + ${has(l)}</li>`).join('');
+  set(`<div class="box"><h3>Sugestões automáticas</h3><p class="mu">Calculadas a partir dos base stats; não são sets competitivos validados.</p>${kv([['Perfil',(phys?'Atacante físico':'Atacante especial')+(fast?', rápido':'')],['Naturezas',nat.join(' ou ')],['EVs',`252 ${SN[phys?1:3]}, 252 ${fast?'Velocidade':'HP'}, 4 ${fast?'HP':'Def. Esp.'}`],['IVs','31 em tudo'+(phys?'':' (Ataque 0 é comum)')],['Golpes STAB',stab.map(([n])=>link('move',n)).join(', ')||'—'],['Utilidade',has(['protect','substitute','swords-dance','nasty-plot','calm-mind','dragon-dance','stealth-rock','u-turn','volt-switch','roost','recover','will-o-wisp','thunder-wave'])||'—']])}<p class="mu">Golpes consideram todos os jogos; confira a validade na aba Golpes.</p>${syn?`<h3>Sinergias</h3><ul>${syn}</ul>`:''}</div>
+  <div class="box"><h3>Itens que pode segurar quando selvagem</h3>${table(['Item','Jogos e chance'],d.held_items.map(h=>[link('item',h.item.name),h.version_details.map(v=>esc(nice(v.version.name))+' '+v.rarity+'%').join(', ')]))}</div>
+  <div class="box">Estratégias por formato e geração: ${ext(p,'comp')}.</div>`);
+}};
+function ext(p,k){const n=p.sp.name,a=(u,l)=>`<a target="_blank" rel="noopener" href="${esc(u)}">${l}</a>`;const bulba=a('https://bulbapedia.bulbagarden.net/wiki/'+encodeURIComponent(n.replace(/ /g,'_')+'_(Pokémon)'),'Bulbapedia');
+  return k=='comp'?a('https://www.smogon.com/dex/sv/pokemon/'+p.sp.key+'/','Smogon')+' · '+bulba:bulba+' · '+a('https://www.serebii.net/search.shtml','Serebii')}
+function abilityText(a){const fx=a.effect_entries.find(e=>e.language.name=='en'), fl=inLang(a.flavor_text_entries,'flavor_text');
+  return `<p>${esc(fl)}</p><p><b>Efeito detalhado (batalha e fora dela):</b><br>${esc(fx?.effect)}</p>${a.effect_changes?.length?'<p><b>Mudanças entre jogos:</b><br>'+a.effect_changes.map(c=>esc(nice(c.version_group.name))+': '+esc(c.effect_entries.find(e=>e.language.name=='en')?.effect)).join('<br>')+'</p>':''}`}
+const listOf=ids=>ids.map(i=>D.by.get(i)).filter(Boolean);
+const grid=ps=>`<div class="grid">${ps.map(p=>card(p)).join('')||'<p class="mu">Nada aqui ainda.</p>'}</div>`;
+const PAGES={
+async favoritos(_,__,set){set(`<h2>Favoritos</h2>${grid(listOf(U.fav))}`)},
+async ajustes(_,__,set){set(`<h2>Configurações</h2><div class="box row"><button id="th">Alternar tema claro/escuro</button></div><div class="box row"><a class="tag" href="#/dex">Pokédex regionais</a><a class="tag" href="#/tipos">Tabela de tipos</a><a class="tag" href="#/colecao">Backup da coleção</a></div>`);if($('#th'))$('#th').onclick=()=>{U.theme=U.theme=='dark'?'light':'dark';save();theme()}},
+async ability(name,_,set){const a=await api('ability/'+name);const ps=a.pokemon.map(x=>({p:D.by.get(idOf(x.pokemon.url)),h:x.is_hidden})).filter(x=>x.p);
+  set(`<div class="box"><h2>${esc(nice(a.name))}</h2>${abilityText(a)}</div><h3>${ps.length} Pokémon podem ter</h3><div class="grid">${ps.map(x=>card(x.p,null,x.h?'<br><small>Oculta</small>':'')).join('')}</div>`)},
+async move(name,eggOf,set){const m=await api('move/'+name), i=D.moves.get(m.name)||{};const learners=listOf(m.learned_by_pokemon.map(x=>idOf(x.url)));
+  let parents='';const me=D.species.get(+eggOf);
+  if(me){const l=learners.filter(p=>p.def&&p.sp!==me&&p.sp.eggs.some(e=>me.eggs.includes(e)&&D.egg.get(e)!='no-eggs'));parents=`<h3>Possíveis pais para ${esc(me.name)}</h3><p class="mu">Mesmo grupo de ovos e capazes de aprender o golpe em algum jogo. Confirme no jogo desejado (gênero e versão importam).</p>${grid(l)}`}
+  set(`<div class="box"><h2>${esc(nice(m.name))}</h2>${tbadge(m.type.name)}${kv([['Categoria',i.cat],['Poder',m.power],['Precisão',m.accuracy],['PP',m.pp],['Prioridade',m.priority],['Geração',nice(m.generation.name)]])}<p>${esc(inLang(m.flavor_text_entries,'flavor_text'))}</p><p>${esc(m.effect_entries.find(e=>e.language.name=='en')?.short_effect?.replace('$effect_chance',m.effect_chance))}</p>
+  ${m.past_values.length?'<h3>Valores antigos</h3>'+table(['Antes de','Poder','Prec.','PP','Tipo'],m.past_values.map(v=>[nice(v.version_group.name),v.power,v.accuracy,v.pp,v.type?tbadge(v.type.name):'—'])):''}</div>${parents}<h3>${learners.length} Pokémon aprendem</h3><div class="grid" id="lr"></div>`);
+  if($('#lr'))paged($('#lr'),learners,p=>card(p))},
+async item(name,_,set){const it=await api('item/'+name);set(`<div class="box"><h2>${esc(nice(it.name))}</h2>${it.sprites.default?`<img src="${esc(it.sprites.default)}" alt="">`:''}<p>${esc(it.effect_entries.find(e=>e.language.name=='en')?.effect||inLang(it.flavor_text_entries,'text'))}</p></div><h3>Pode ser segurado por (selvagem)</h3>${grid(listOf(it.held_by_pokemon.map(x=>idOf(x.pokemon.url))))}`)},
+async dex(name,order,set){
+  if(!name){const l=await api('pokedex?limit=200');return set(`<h2>Pokédex regionais e de jogos</h2><div class="row"><a class="tag" href="#/">Nacional</a>${l.results.filter(x=>x.name!='national').map(x=>`<a class="tag" href="#/dex/${x.name}">${esc(nice(x.name))}</a>`).join('')}</div>`)}
+  const d=await api('pokedex/'+name);let e=d.pokemon_entries.map(x=>({n:x.entry_number,id:idOf(x.pokemon_species.url)}));if(order=='nat')e.sort((a,b)=>a.id-b.id);
+  set(`<h2>Pokédex: ${esc(nice(d.name))} (${e.length})</h2><div class="row"><a class="tag" href="#/dex/${name}">Ordem regional</a><a class="tag" href="#/dex/${name}/nat">Ordem nacional</a></div><div class="grid" id="dg"></div>`);
+  if($('#dg'))paged($('#dg'),e,x=>{const p=varieties(D.species.get(x.id)||{})[0];return p?card(p,order=='nat'?x.id:x.n):''})},
+async comparar(_,__,set){
+  const ps=listOf(U.cmp);
+  set(`<h2>Comparador</h2><div class="row"><input id="ci" list="cl" placeholder="Adicionar Pokémon (até 4)"><datalist id="cl">${D.list.map(p=>`<option value="${esc(p.name)}">`).join('')}</datalist></div><div id="cb"></div>`);
+  const ci=$('#ci');if(!ci)return;ci.onchange=()=>{const p=D.list.find(p=>p.name.toLowerCase()==ci.value.toLowerCase());if(p){U.cmp=[...U.cmp.filter(x=>x!=p.id),p.id].slice(-4);save();route()}};
+  if(!ps.length)return;
+  const H=['',...ps.map(p=>`<a href="#/p/${p.id}"><img src="${img(p.id)}" width="70" alt=""><br>${esc(p.name)}</a> <button data-rm="${p.id}" aria-label="Remover">✕</button>`)];
+  const row=(l,f)=>[l,...ps.map(f)];const def=ps.map(p=>defense(p.types));
+  const stat=SN.map((n,i)=>{const max=Math.max(...ps.map(p=>p.stats[i]));return row(n,p=>p.stats[i]==max?`<b>${max} ▲</b>`:p.stats[i])});
+  $('#cb').innerHTML=`<div class="box">${radar(ps)}</div><div class="box">${table(H,[row('Tipos',p=>p.types.map(badge).join('')),...stat,row('Total',p=>p.bst),row('Altura',p=>p.h+' m'),row('Peso',p=>p.w+' kg'),row('Habilidades',p=>p.abil.map(a=>link('ability',D.abil.get(a.a))+(a.hidden?' (oculta)':'')).join('<br>')),row('Fraquezas',p=>{const m=def[ps.indexOf(p)];return TYPES.map((_,i)=>m[i]>1?badge(i)+mtxt(m[i])+'×':'').join('')}),row('Resiste / imune',p=>{const m=def[ps.indexOf(p)];return TYPES.map((_,i)=>m[i]<1?badge(i)+mtxt(m[i])+'×':'').join('')}),row('Formas',p=>varieties(p.sp).map(v=>`<a href="#/p/${v.id}">${esc(v.name)}</a>`).join('<br>'))])}</div><div class="box" id="cm">Carregando golpes…</div>`;
+  $('#cb').onclick=e=>{const r=e.target.dataset.rm;if(r){U.cmp=U.cmp.filter(x=>x!=r);save();route()}};
+  const data=await Promise.all(ps.map(p=>api('pokemon/'+p.id))), sets=data.map(d=>new Set(d.moves.map(m=>m.move.name)));
+  const common=[...sets[0]].filter(m=>sets.every(s=>s.has(m)));
+  if($('#cm'))$('#cm').innerHTML=`<h3>Golpes</h3>${table(H.map((h,i)=>i?ps[i-1].name:''),[row('Total de golpes',p=>sets[ps.indexOf(p)].size)])}<details><summary>${common.length} em comum</summary>${common.sort().map(m=>link('move',m)).join(', ')}</details>`},
+async tipos(_,__,set){
+  set(`<h2>Efetividade</h2><div class="row"><select id="era"><option value="6">Gen VI em diante</option><option value="2">Gen II–V</option><option value="1">Gen I</option></select></div><p class="mu">Linha ataca, coluna defende. Toque numa célula para ler o resultado.</p><p id="say"></p><div class="box" id="ch"></div>`);
+  const draw=()=>{const era=+$('#era').value,ids=TYPES.map((_,i)=>i).filter(i=>era>2||(era==2?i!=17:![8,16,17].includes(i)));
+    $('#ch').innerHTML=`<table class="chart"><tr><th></th>${ids.map(i=>`<th title="${TPT[i]}">${TICO[i]}</th>`).join('')}</tr>${ids.map(a=>`<tr><th>${badge(a)}</th>${ids.map(d=>{const v=eff(a,d,era);return `<td class="${mcls(v)}" data-t="${TPT[a]} → ${TPT[d]}: ${mtxt(v)}×">${v==1?'':mtxt(v)}</td>`}).join('')}</tr>`).join('')}</table>`};
+  if($('#era')){$('#era').oninput=draw;draw();$('#ch').onclick=e=>{if(e.target.dataset.t)$('#say').textContent=e.target.dataset.t}}},
+async colecao(_,__,set){
+  const owned=Object.keys(U.col).filter(k=>U.col[k]=='c').map(Number), want=Object.keys(U.col).filter(k=>U.col[k]=='w').map(Number);
+  const sp=new Set(listOf(owned).map(p=>p.sp.id)).size;
+  const sec=(t,ids,extra='')=>`<details class="box"><summary>${esc(t)} (${ids.length})</summary>${extra}${grid(listOf(ids))}</details>`;
+  set(`<h2>Minha coleção</h2><div class="box">Espécies capturadas: <b>${sp}</b> de ${D.species.size}<div class="bar"><i style="width:${sp/D.species.size*100}%"></i></div></div>${sec('Favoritos',U.fav)}${sec('Capturados',owned)}${sec('Desejados',want)}${sec('Shiny obtidos',U.shiny)}${Object.entries(U.lists).map(([n,l])=>sec('Lista: '+n,l,`<button data-del="${esc(n)}">Apagar lista</button>`)).join('')}${sec('Histórico',U.hist)}
+  <div class="row"><button id="exp">Exportar backup</button><label>Importar <input type="file" id="imp" accept=".json"></label></div>`);
+  if(!$('#exp'))return;
+  document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(confirm('Apagar lista?')){delete U.lists[b.dataset.del];save();route()}});
+  $('#exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(U)],{type:'application/json'}));a.download='pokedex-backup.json';a.click()};
+  $('#imp').onchange=async e=>{try{const j=JSON.parse(await e.target.files[0].text());const num=a=>Array.isArray(a)?a.map(Number).filter(Number.isInteger):[];
+    Object.assign(U,{fav:num(j.fav),shiny:num(j.shiny),hist:num(j.hist),cmp:num(j.cmp),col:Object.fromEntries(Object.entries(j.col||{}).filter(([k,v])=>+k&&(v=='c'||v=='w'))),lists:Object.fromEntries(Object.entries(j.lists||{}).map(([k,v])=>[k,num(v)]))});save();route()}catch{alert('Arquivo inválido')}}}
+};
+async function route(){
+  const my=++seq,[a,b,c]=location.hash.slice(2).split('/').map(decodeURIComponent);
+  obs?.disconnect();$('#end')?.remove();const m=$('main');m.oninput=null;
+  const main=!a||a=='p', tabName=a||'';
+  document.querySelectorAll('.bottom a').forEach(x=>x.classList.toggle('on',x.hash=='#/'+(a=='p'?'':tabName)));
+  if(main){
+    if(!$('#left')){m.innerHTML='<div id="left"></div><div id="right"></div>';home($('#left'))}
+    m.className=a?'split detail':'split';
+    const wide=matchMedia('(min-width:900px)').matches;
+    if(!wide)scrollTo(0,0);
+    if(a)return detail(b,c,my,$('#right'));
+    if(wide)return detail(selected||U.hist[0]||D.list[0].id,'resumo',my,$('#right'));
+    return mark();
+  }
+  m.className='';scrollTo(0,0);
+  const set=h=>{if(my===seq)m.innerHTML=h};m.innerHTML='Carregando…';
+  try{if(!Object.hasOwn(PAGES,a))return set('Página não encontrada.');await PAGES[a](b?encodeURIComponent(b):b,c,set)}catch(e){set(`<div class="box">Erro: ${esc(e.message)} <button onclick="route()">Tentar de novo</button></div>`)}
+}
+function theme(){document.documentElement.dataset.theme=U.theme}
+async function start(){
+  theme();
+  $('main').innerHTML='<p>Carregando o banco de dados completo… (a primeira vez demora mais)</p>';
+  try{await loadIndex()}catch(e){$('main').innerHTML=`<div class="box"><h3>Não foi possível baixar os dados</h3><p>Verifique a conexão. Detalhe: ${esc(e.message)}</p><button onclick="start()">Tentar de novo</button></div>`;return}
+  onhashchange=route;route();
+}
+start();
+</script></body></html>
